@@ -13,11 +13,6 @@ services:
           type: web
           name: scout-chatbot
           property: hostport
-      - key: ADMIN_HOSTPORT
-        fromService:
-          type: web
-          name: scout-admin
-          property: hostport
       - key: SCRAPER_HOSTPORT
         fromService:
           type: web
@@ -58,28 +53,6 @@ services:
           type: web
           name: scout-scraper
           property: hostport
-
-  - type: web
-    runtime: docker
-    name: scout-admin
-    plan: free
-    region: oregon
-    dockerContext: ./admin_backend
-    dockerfilePath: ./admin_backend/Dockerfile
-    healthCheckPath: /health
-    envVars:
-      - key: MONGO_URI
-        sync: false
-      - key: MONGO_DB_NAME
-        value: car_dealership
-      - key: SECRET_KEY
-        generateValue: true
-      - key: SUPER_ADMIN_EMAIL
-        sync: false
-      - key: SUPER_ADMIN_PASSWORD
-        sync: false
-      - key: ENVIRONMENT
-        value: production
 
   - type: web
     runtime: docker
