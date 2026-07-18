@@ -47,23 +47,12 @@ services:
         sync: false
       - key: TWILIO_PHONE_NUMBER
         sync: false
-      - key: SENDGRID_API_KEY
-        sync: false
-      - key: SENDGRID_FROM_EMAIL
-        sync: false
-      - key: SENDGRID_INBOUND_DOMAIN
-        sync: false
       - key: MONGODB_DATABASE
         value: car_dealership
       - key: LISTINGS_DB
         value: car_dealership
       - key: LISTINGS_COLLECTION
         value: listings
-      - key: CALLING_AGENT_HOSTPORT
-        fromService:
-          type: web
-          name: scout-calling-agent
-          property: hostport
       - key: SCRAPER_HOSTPORT
         fromService:
           type: web
@@ -117,31 +106,3 @@ services:
         value: "1"
       - key: USE_PROXY
         value: "0"
-
-  - type: web
-    runtime: docker
-    name: scout-calling-agent
-    plan: free
-    region: oregon
-    dockerContext: ./calling_agent
-    dockerfilePath: ./calling_agent/Dockerfile
-    healthCheckPath: /health
-    envVars:
-      - key: CALLING_AGENT_PORT
-        value: "5002"
-      - key: MONGO_URI
-        sync: false
-      - key: MONGO_DB_NAME
-        value: car_dealership
-      - key: MONGO_DB_CARS_APPOINTMENTS
-        value: car_appointments
-      - key: MONGO_DB_CALLS_COLLECTION
-        value: calls
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: ELEVENLABS_API_KEY
-        sync: false
-      - key: AGENT_ID
-        sync: false
-      - key: AGENT_PHONE_NUMBER_ID
-        sync: false
