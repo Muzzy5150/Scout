@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+venv/
+env/
+.venv/
+
+.env
+.env.local
+
+.git/
+.gitignore
+*.md
+
+tests/
+pytest.ini
+.pytest_cache/
+
+# Scraper specific
+downloads/
+screenshots/
+*.log
+chromedriver

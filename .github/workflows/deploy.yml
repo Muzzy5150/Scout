@@ -1,0 +1,98 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
+      - '.dockerignore'
+      - '.env.example'
+      - '.env.production'
+      - 'scripts/**'
+      - 'LICENSE'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push all Docker images
+        env:
+          ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
+          IMAGE_TAG: commit-${{ github.sha }}
+        run: |
+          # Build and push each service
+          docker build -t $ECR_REGISTRY/main-scraper:$IMAGE_TAG ./main_scraper
+          docker build -t $ECR_REGISTRY/main-scraper:latest ./main_scraper
+          docker push $ECR_REGISTRY/main-scraper:$IMAGE_TAG
+          docker push $ECR_REGISTRY/main-scraper:latest
+
+          docker build -t $ECR_REGISTRY/admin-backend:$IMAGE_TAG ./admin_backend
+          docker build -t $ECR_REGISTRY/admin-backend:latest ./admin_backend
+          docker push $ECR_REGISTRY/admin-backend:$IMAGE_TAG
+          docker push $ECR_REGISTRY/admin-backend:latest
+
+          docker build -t $ECR_REGISTRY/calling-agent:$IMAGE_TAG ./calling_agent
+          docker build -t $ECR_REGISTRY/calling-agent:latest ./calling_agent
+          docker push $ECR_REGISTRY/calling-agent:$IMAGE_TAG
+          docker push $ECR_REGISTRY/calling-agent:latest
+
+          docker build -t $ECR_REGISTRY/car-agent-chatbot:$IMAGE_TAG ./car_agent_chatbot
+          docker build -t $ECR_REGISTRY/car-agent-chatbot:latest ./car_agent_chatbot
+          docker push $ECR_REGISTRY/car-agent-chatbot:$IMAGE_TAG
+          docker push $ECR_REGISTRY/car-agent-chatbot:latest
+
+          docker build \
+            --build-arg VITE_API_BASE_URL=https://${{ secrets.DOMAIN_NAME }} \
+            -t $ECR_REGISTRY/react-frontend:$IMAGE_TAG ./react_frontend
+          docker build \
+            --build-arg VITE_API_BASE_URL=https://${{ secrets.DOMAIN_NAME }} \
+            -t $ECR_REGISTRY/react-frontend:latest ./react_frontend
+          docker push $ECR_REGISTRY/react-frontend:$IMAGE_TAG
+          docker push $ECR_REGISTRY/react-frontend:latest
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            # Log into ECR
+            aws ecr get-login-password --region us-east-1 | \
+              docker login --username AWS --password-stdin ${{ secrets.ECR_REGISTRY }}
+
+            # Navigate to app directory
+            cd /home/ubuntu/myapp
+
+            # Pull latest images
+            docker pull ${{ secrets.ECR_REGISTRY }}/main-scraper:latest
+            docker pull ${{ secrets.ECR_REGISTRY }}/admin-backend:latest
+            docker pull ${{ secrets.ECR_REGISTRY }}/calling-agent:latest
+            docker pull ${{ secrets.ECR_REGISTRY }}/car-agent-chatbot:latest
+            docker pull ${{ secrets.ECR_REGISTRY }}/react-frontend:latest
+
+            # Stop and restart containers
+            docker compose down
+            docker compose up -d
+
+            # Clean up old images
+            docker image prune -f

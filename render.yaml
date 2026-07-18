@@ -1,0 +1,147 @@
+services:
+  - type: web
+    runtime: docker
+    name: scout-frontend
+    plan: free
+    region: oregon
+    dockerContext: ./react_frontend
+    dockerfilePath: ./react_frontend/Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: CHATBOT_HOSTPORT
+        fromService:
+          type: web
+          name: scout-chatbot
+          property: hostport
+      - key: ADMIN_HOSTPORT
+        fromService:
+          type: web
+          name: scout-admin
+          property: hostport
+      - key: SCRAPER_HOSTPORT
+        fromService:
+          type: web
+          name: scout-scraper
+          property: hostport
+
+  - type: web
+    runtime: docker
+    name: scout-chatbot
+    plan: free
+    region: oregon
+    dockerContext: ./car_agent_chatbot
+    dockerfilePath: ./car_agent_chatbot/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: CHATBOT_PORT
+        value: "5001"
+      - key: MONGO_URI
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_API_KEY_SID
+        sync: false
+      - key: TWILIO_API_KEY_SECRET
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: SENDGRID_FROM_EMAIL
+        sync: false
+      - key: SENDGRID_INBOUND_DOMAIN
+        sync: false
+      - key: MONGODB_DATABASE
+        value: car_dealership
+      - key: LISTINGS_DB
+        value: car_dealership
+      - key: LISTINGS_COLLECTION
+        value: listings
+      - key: CALLING_AGENT_HOSTPORT
+        fromService:
+          type: web
+          name: scout-calling-agent
+          property: hostport
+      - key: SCRAPER_HOSTPORT
+        fromService:
+          type: web
+          name: scout-scraper
+          property: hostport
+
+  - type: web
+    runtime: docker
+    name: scout-admin
+    plan: free
+    region: oregon
+    dockerContext: ./admin_backend
+    dockerfilePath: ./admin_backend/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB_NAME
+        value: car_dealership
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SUPER_ADMIN_EMAIL
+        sync: false
+      - key: SUPER_ADMIN_PASSWORD
+        sync: false
+      - key: ENVIRONMENT
+        value: production
+
+  - type: web
+    runtime: docker
+    name: scout-scraper
+    plan: free
+    region: oregon
+    dockerContext: ./main_scraper
+    dockerfilePath: ./main_scraper/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MAIN_SCRAPER_PORT
+        value: "8000"
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: car_dealership
+      - key: MONGO_COLLECTION
+        value: listings
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ENABLE_SCHEDULER
+        value: "false"
+      - key: BROWSER_HEADLESS
+        value: "1"
+      - key: USE_PROXY
+        value: "0"
+
+  - type: web
+    runtime: docker
+    name: scout-calling-agent
+    plan: free
+    region: oregon
+    dockerContext: ./calling_agent
+    dockerfilePath: ./calling_agent/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: CALLING_AGENT_PORT
+        value: "5002"
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB_NAME
+        value: car_dealership
+      - key: MONGO_DB_CARS_APPOINTMENTS
+        value: car_appointments
+      - key: MONGO_DB_CALLS_COLLECTION
+        value: calls
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: AGENT_ID
+        sync: false
+      - key: AGENT_PHONE_NUMBER_ID
+        sync: false
