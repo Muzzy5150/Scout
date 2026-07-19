@@ -1,119 +1,123 @@
-<p align="center">
-  <img src="docs/images/scout-logo.png" alt="Scout logo" width="112" />
-</p>
+<div align="center">
+  <img src="docs/images/scout-logo.png" alt="Scout" width="104" />
 
-<h1 align="center">Scout</h1>
+  <h1>Scout</h1>
 
-<p align="center">
-  <strong>Find it without the hunt.</strong><br />
-  An AI marketplace agent that turns natural-language requests into focused second-hand searches, comparable results, and buyer-approved seller outreach.
-</p>
+  <p><strong>The AI agent that hunts the marketplace for you.</strong></p>
+  <p>
+    Tell Scout what you want. It searches, compares, and helps contact sellers—<br />
+    turning hours of marketplace scrolling into one focused conversation.
+  </p>
 
-<p align="center">
-  <img alt="React" src="https://img.shields.io/badge/React-19-20232a?logo=react&logoColor=61dafb" />
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.14-3776ab?logo=python&logoColor=white" />
-  <img alt="OpenAI" src="https://img.shields.io/badge/OpenAI-powered-111111?logo=openai&logoColor=white" />
-  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Atlas-47a248?logo=mongodb&logoColor=white" />
-  <img alt="Render" src="https://img.shields.io/badge/Deploy-Render-000000?logo=render&logoColor=white" />
-</p>
+  <p>
+    <img alt="Status" src="https://img.shields.io/badge/status-active_prototype-cdff36?style=flat-square&labelColor=11130f&color=cdff36" />
+    <img alt="React" src="https://img.shields.io/badge/React-19-11130f?style=flat-square&logo=react&logoColor=cdff36" />
+    <img alt="Python" src="https://img.shields.io/badge/Python-3.14-11130f?style=flat-square&logo=python&logoColor=cdff36" />
+    <img alt="OpenAI" src="https://img.shields.io/badge/OpenAI-powered-11130f?style=flat-square&logo=openai&logoColor=cdff36" />
+    <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Atlas-11130f?style=flat-square&logo=mongodb&logoColor=cdff36" />
+  </p>
+</div>
 
-![Scout landing page](docs/images/scout-home.png)
+![Scout marketplace agent](docs/images/scout-home.png)
 
-## What Scout does
+## Search less. Find better.
 
-Scout is a full-stack marketplace assistant for buyers who know what they want but do not want to sift through endless listings. Describe an item, budget, condition, and location in plain English; Scout extracts useful filters, searches indexed listings, and streams the strongest matches into a focused chat experience.
+Marketplaces are fragmented, noisy, and built for browsing. Scout is built for outcomes. Give it a real request—**“M2 MacBook under $700 near Oakland”**—and it turns that sentence into a structured search, surfaces the strongest matches, and keeps the entire buying workflow in one place.
 
-- Searches in natural language across multiple product categories
-- Converts conversational requests into structured listing filters
-- Streams matching listings with price, location, source, and direct links
-- Remembers search context and numbered selections
-- Drafts seller outreach for explicit buyer approval
-- Supports Twilio SMS and SendGrid email conversations
-- Records seller replies and notifies the buyer
-- Includes lead, call, and administrative workflows for expanded deployments
+<table>
+  <tr>
+    <td width="33%"><strong>01 · Describe it</strong><br /><br />Item, budget, condition, distance, and any deal-breakers—in plain English.</td>
+    <td width="33%"><strong>02 · Scout it</strong><br /><br />Scout interprets the request, searches indexed sources, and ranks the most relevant listings.</td>
+    <td width="33%"><strong>03 · Make contact</strong><br /><br />Review the listing, approve outreach, and receive seller replies by text or email.</td>
+  </tr>
+</table>
 
-## Product experience
+## One agent. The full hunt.
 
-![Scout chat workspace](docs/images/scout-chat.png)
+- **Natural-language search** — turns conversational requests into useful listing filters
+- **Focused results** — streams comparable matches with price, location, source, and direct links
+- **Persistent context** — remembers the active search and understands numbered selections
+- **Buyer-controlled outreach** — drafts and sends seller messages only after explicit approval
+- **Reply notifications** — connects Twilio SMS and SendGrid email back to the buyer
+- **Operational workspace** — supports saved leads, call workflows, and administrative tooling
 
-The interface is designed around a simple flow: describe the target, compare a small set of relevant results, review the original listing, and approve contact only when ready. Scout never purchases an item or contacts a seller without buyer action.
+<details open>
+  <summary><strong>See the Scout workspace</strong></summary>
+  <br />
 
-## Architecture
+![Scout conversational search workspace](docs/images/scout-chat.png)
+</details>
+
+## Built as a real platform
 
 ```text
-React + Vite frontend
-        │
-        ├── Flask chatbot API ── OpenAI ── MongoDB Atlas
-        │        │
-        │        ├── Twilio SMS webhooks
-        │        └── SendGrid inbound email
-        │
-        ├── FastAPI listing service + enrichment pipeline
-        ├── FastAPI admin API
-        └── Optional ElevenLabs/Twilio calling agent
+Buyer
+  └── React marketplace workspace
+        ├── Scout chat API ── OpenAI ── MongoDB Atlas
+        │      ├── live search + ranked matches
+        │      ├── Twilio SMS conversations
+        │      └── SendGrid inbound email
+        ├── Listing ingestion + enrichment
+        ├── Lead and admin operations
+        └── Optional AI calling agent
 ```
 
-| Service | Technology | Role |
+| Layer | Stack | Purpose |
 |---|---|---|
-| [`react_frontend`](react_frontend/) | React, Vite, Tailwind, nginx | Landing page, chat, leads, calls, and admin UI |
-| [`car_agent_chatbot`](car_agent_chatbot/) | Flask, OpenAI, PyMongo | Intent parsing, SSE search, sessions, and seller outreach |
-| [`main_scraper`](main_scraper/) | FastAPI, Selenium, OpenAI | Listing ingestion, detail extraction, and enrichment |
-| [`admin_backend`](admin_backend/) | FastAPI, MongoDB | Authentication, users, leads, and operational APIs |
-| [`calling_agent`](calling_agent/) | Flask, ElevenLabs, Twilio | Optional outbound voice workflow and call classification |
+| Experience | React 19, Vite, Tailwind | Landing page, conversational search, leads, calls, and admin UI |
+| Intelligence | Flask, OpenAI | Intent parsing, search orchestration, sessions, and outreach |
+| Data | MongoDB Atlas | Listings, conversations, leads, replies, and user state |
+| Listings | FastAPI, Selenium | Ingestion, detail extraction, and enrichment pipeline |
+| Communication | Twilio, SendGrid, ElevenLabs | SMS, email, reply alerts, and optional voice workflows |
+| Deployment | Docker, Render | Reproducible local and hosted environments |
 
-## Run locally
+## Run Scout
 
-### Requirements
-
-- Docker Desktop
-- MongoDB Atlas connection string
-- OpenAI API key
-- Optional Twilio, SendGrid, and ElevenLabs credentials
-
-### Start the platform
+### 1. Configure
 
 ```bash
 cp .env.example .env
-# Add credentials to .env, then:
+```
+
+Add your MongoDB and OpenAI credentials to `.env`. Twilio, SendGrid, and ElevenLabs are optional unless you want messaging or voice workflows.
+
+### 2. Launch
+
+```bash
 docker compose up --build
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Open **[localhost:5173](http://localhost:5173)**. Health endpoints are available on ports `8000` (listings), `8001` (admin), `5001` (chat), and `5002` (calling).
 
-Individual health checks:
+### 3. Deploy
 
-```text
-Frontend       http://localhost:5173
-Listing API    http://localhost:8000/health
-Admin API      http://localhost:8001/health
-Chatbot API    http://localhost:5001/health
-Calling agent  http://localhost:5002/health
-```
+The included [`render.yaml`](render.yaml) provisions the public frontend, chatbot, and listing service as a Render Blueprint. Connect this repository in Render, select `main`, provide the requested environment variables, and deploy.
 
-## Deploy
-
-The repository includes [`render.yaml`](render.yaml), which defines the streamlined Render deployment for the public frontend, chatbot, and listing service.
-
-1. Fork or clone this repository.
-2. In Render, create a new Blueprint from the repository.
-3. Use the `main` branch and `render.yaml` at the repository root.
-4. Supply secrets through Render's environment-variable prompts.
-5. Configure the Twilio inbound SMS webhook as:
+For inbound Twilio SMS, point the number webhook to:
 
 ```text
 https://YOUR_PUBLIC_DOMAIN/api/chatbot/webhooks/twilio/sms
 ```
 
-Never commit `.env` or provider credentials. The repository ignores local environment files by default.
+> [!IMPORTANT]
+> Keep provider credentials in environment variables—never commit `.env` files or API keys.
 
-## Responsible marketplace integrations
+## Repository map
 
-Use authorized APIs, feeds, or written permission for listing ingestion and automated outreach. Marketplace rules vary, and some sites prohibit automated scraping or unsolicited seller communications. Scout's outreach flow is designed to require buyer approval, but deployment operators remain responsible for source terms, consent, and messaging regulations.
+| Directory | Service |
+|---|---|
+| [`react_frontend/`](react_frontend/) | Product experience and workspace |
+| [`car_agent_chatbot/`](car_agent_chatbot/) | AI search, sessions, and seller outreach |
+| [`main_scraper/`](main_scraper/) | Listing ingestion and enrichment |
+| [`admin_backend/`](admin_backend/) | Users, leads, and operational APIs |
+| [`calling_agent/`](calling_agent/) | Optional seller calling workflow |
 
-## Project status
+## Responsible use
 
-Scout is an active prototype. The polished marketplace UI, conversational search, MongoDB persistence, seller outreach workflow, and Render deployment configuration are implemented. Provider-backed live search and communication depend on valid credentials, permissions, and authorized listing sources.
+Scout is an active prototype. Production deployments should use authorized marketplace APIs, feeds, or written permission and must follow source terms, consent requirements, and messaging regulations. Scout requires buyer approval before seller outreach and does not purchase items on a buyer's behalf.
 
 ---
 
-<p align="center"><strong>Scout — spend less time searching and more time deciding.</strong></p>
+<div align="center">
+  <strong>Find it. Compare it. Scout it.</strong>
+</div>
